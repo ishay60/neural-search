@@ -14,8 +14,16 @@ from httpx import ASGITransport, AsyncClient
 from neural_search.config import Settings
 from neural_search.core.hybrid import HybridSearcher
 from neural_search.core.search_engine import SearchEngine
-from neural_search.main import app
+from neural_search.main import app, rate_limiter
 from neural_search.storage.faiss_store import FAISSStore
+
+
+@pytest.fixture(autouse=True)
+def _reset_rate_limiter() -> Iterator[None]:
+    """Every test client shares one address, so start each test with fresh counts."""
+    rate_limiter.reset()
+    yield
+    rate_limiter.reset()
 
 
 @contextmanager

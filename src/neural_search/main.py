@@ -17,6 +17,7 @@ from neural_search.config import get_settings
 from neural_search.core.embeddings import get_embedding_model
 from neural_search.storage import get_vector_store
 from neural_search.utils.metrics import get_metrics
+from neural_search.utils.rate_limit import RateLimiter
 
 # Configure logging
 logging.basicConfig(
@@ -63,6 +64,36 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+rate_limiter = RateLimiter(settings.rate_limit_requests, settings.rate_limit_window)
+RATE_LIMIT_EXEMPT = {"/health", "/metrics"}
+
+
+# Rate limiting middleware: defined first so it sits innermost and 429s are still
+# timed and counted by the middlewares below.
+@app.middleware("http")
+async def rate_limit_middleware(request: Request, call_next):
+    """Reject clients that exceed rate_limit_requests per rate_limit_window seconds."""
+    if rate_limiter.limit <= 0 or request.url.path in RATE_LIMIT_EXEMPT:
+        return await call_next(request)
+
+    # The socket peer: behind a proxy this is the proxy's address. X-Forwarded-For
+    # is not used because any client can set it.
+    client_ip = request.client.host if request.client else "unknown"
+    retry_after = rate_limiter.hit(client_ip)
+    if retry_after is None:
+        return await call_next(request)
+
+    get_metrics().rate_limit_exceeded.labels(client_ip=client_ip).inc()
+    return JSONResponse(
+        status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+        content=ErrorResponse(
+            detail="Rate limit exceeded",
+            error_code="RATE_LIMITED",
+        ).model_dump(),
+        headers={"Retry-After": str(retry_after)},
+    )
 
 
 # Request timing middleware
