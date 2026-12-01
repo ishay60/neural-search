@@ -12,11 +12,12 @@ Production-grade semantic search API with embeddings and vector search.
 - **Metadata Filtering** - Filter search results by document metadata
 - **Async Processing** - Celery workers for background document ingestion
 - **Caching** - Redis caching for embeddings and search results
+- **Rate Limiting** - Per-client-IP request limit, returns 429 with `Retry-After` (in-memory, per process)
 - **Prometheus Metrics** - Full observability with Prometheus and Grafana
 
 ### Not implemented yet
 
-- **Rate limiting** - The `rate_limit_*` settings exist, but no limit is enforced.
+- **Shared rate limits** - Each API process counts requests on its own, so with N workers a client gets up to N times the limit.
 - **Search latency numbers** - No script measures search latency against a large collection yet, so none are published.
 
 ## Quick Start
@@ -103,6 +104,8 @@ Configuration is done via environment variables:
 | `NEURAL_SEARCH_VECTOR_STORE_TYPE` | `faiss` | `faiss` or `qdrant` |
 | `NEURAL_SEARCH_QDRANT_HOST` | `localhost` | Qdrant host |
 | `NEURAL_SEARCH_REDIS_URL` | `redis://localhost:6379/0` | Redis URL |
+| `NEURAL_SEARCH_RATE_LIMIT_REQUESTS` | `100` | Requests per client IP per window; `0` disables. `/health` and `/metrics` are exempt |
+| `NEURAL_SEARCH_RATE_LIMIT_WINDOW` | `60` | Window length in seconds |
 
 See `src/neural_search/config.py` for all options.
 
