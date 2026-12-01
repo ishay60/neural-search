@@ -13,7 +13,6 @@ from neural_search.api.schemas import (
     DocumentsDeleteResponse,
     JobStatus,
 )
-from neural_search.config import get_settings
 from neural_search.core.search_engine import SearchEngine, get_search_engine
 from neural_search.utils.metrics import get_metrics
 from neural_search.workers.tasks import delete_documents_task, index_documents_task
@@ -47,11 +46,13 @@ async def create_documents(
     documents = []
     for i, doc in enumerate(request.documents):
         doc_id = doc.id or str(uuid.uuid4())
-        documents.append({
-            "id": doc_id,
-            "content": doc.content,
-            "metadata": doc.metadata,
-        })
+        documents.append(
+            {
+                "id": doc_id,
+                "content": doc.content,
+                "metadata": doc.metadata,
+            }
+        )
 
     if async_mode:
         # Queue for async processing
@@ -163,6 +164,7 @@ async def delete_documents(
 async def get_job_status(job_id: str) -> JobStatus:
     """Get the status of an async job."""
     from celery.result import AsyncResult
+
     from neural_search.workers.celery_app import celery_app
 
     result = AsyncResult(job_id, app=celery_app)

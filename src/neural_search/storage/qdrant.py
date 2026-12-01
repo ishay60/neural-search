@@ -136,16 +136,20 @@ class QdrantStore(VectorStore):
                 **vec.get("metadata", {}),
             }
 
-            points.append(models.PointStruct(
-                id=vec["id"],
-                vector=vec["embedding"].tolist() if isinstance(vec["embedding"], np.ndarray) else vec["embedding"],
-                payload=payload,
-            ))
+            points.append(
+                models.PointStruct(
+                    id=vec["id"],
+                    vector=vec["embedding"].tolist()
+                    if isinstance(vec["embedding"], np.ndarray)
+                    else vec["embedding"],
+                    payload=payload,
+                )
+            )
 
         # Upsert in batches
         batch_size = 100
         for i in range(0, len(points), batch_size):
-            batch = points[i:i + batch_size]
+            batch = points[i : i + batch_size]
             self.client.upsert(
                 collection_name=collection,
                 points=batch,
@@ -291,11 +295,13 @@ class QdrantStore(VectorStore):
             payload = point.payload or {}
             content = payload.pop("content", "")
 
-            search_results.append({
-                "id": str(point.id),
-                "score": point.score,
-                "content": content,
-                "metadata": payload,
-            })
+            search_results.append(
+                {
+                    "id": str(point.id),
+                    "score": point.score,
+                    "content": content,
+                    "metadata": payload,
+                }
+            )
 
         return search_results

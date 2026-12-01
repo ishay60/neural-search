@@ -2,8 +2,8 @@
 
 import logging
 import time
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from typing import AsyncGenerator
 
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -63,18 +63,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-# Rate limiting middleware
-@app.middleware("http")
-async def rate_limit_middleware(request: Request, call_next):
-    """Simple rate limiting middleware using in-memory tracking."""
-    # In production, use Redis-based rate limiting
-    metrics = get_metrics()
-
-    # Track request
-    response = await call_next(request)
-    return response
 
 
 # Request timing middleware
@@ -140,7 +128,7 @@ async def health_check() -> HealthResponse:
     try:
         collections = await vector_store.list_collections()
         collections_count = len(collections)
-    except Exception:
+    except Exception:  # noqa: BLE001 - health must answer even when the store is down
         collections_count = 0
 
     return HealthResponse(

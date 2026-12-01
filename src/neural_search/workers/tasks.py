@@ -7,7 +7,6 @@ from typing import Any
 from celery import shared_task
 from celery.exceptions import SoftTimeLimitExceeded
 
-from neural_search.config import get_settings
 from neural_search.core.embeddings import get_embedding_model
 from neural_search.storage import get_vector_store
 from neural_search.utils.metrics import get_metrics
@@ -69,12 +68,14 @@ def index_documents_task(
             # Prepare vectors
             vectors = []
             for doc_id, embedding, doc in zip(doc_ids, embeddings, documents):
-                vectors.append({
-                    "id": doc_id,
-                    "embedding": embedding,
-                    "content": doc["content"],
-                    "metadata": doc.get("metadata", {}),
-                })
+                vectors.append(
+                    {
+                        "id": doc_id,
+                        "embedding": embedding,
+                        "content": doc["content"],
+                        "metadata": doc.get("metadata", {}),
+                    }
+                )
 
             # Store in vector store
             run_async(vector_store.upsert(collection, vectors))
@@ -198,7 +199,7 @@ def batch_index_task(
 
             # Process in batches
             for i in range(0, len(documents), batch_size):
-                batch = documents[i:i + batch_size]
+                batch = documents[i : i + batch_size]
 
                 try:
                     # Generate embeddings
@@ -213,12 +214,14 @@ def batch_index_task(
                     # Prepare vectors
                     vectors = []
                     for doc_id, embedding, doc in zip(doc_ids, embeddings, batch):
-                        vectors.append({
-                            "id": doc_id,
-                            "embedding": embedding,
-                            "content": doc["content"],
-                            "metadata": doc.get("metadata", {}),
-                        })
+                        vectors.append(
+                            {
+                                "id": doc_id,
+                                "embedding": embedding,
+                                "content": doc["content"],
+                                "metadata": doc.get("metadata", {}),
+                            }
+                        )
 
                     # Store
                     run_async(vector_store.upsert(collection, vectors))
@@ -234,7 +237,7 @@ def batch_index_task(
                         },
                     )
 
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 - one bad batch must not stop the rest
                     logger.error(f"Error processing batch: {e}")
                     total_errors += len(batch)
 

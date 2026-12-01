@@ -212,9 +212,24 @@ class TestFAISSStore:
         await faiss_store.create_collection("test", dimension=384)
 
         vectors = [
-            {"id": "d1", "embedding": np.random.randn(384), "content": "", "metadata": {"score": 10}},
-            {"id": "d2", "embedding": np.random.randn(384), "content": "", "metadata": {"score": 20}},
-            {"id": "d3", "embedding": np.random.randn(384), "content": "", "metadata": {"score": 30}},
+            {
+                "id": "d1",
+                "embedding": np.random.randn(384),
+                "content": "",
+                "metadata": {"score": 10},
+            },
+            {
+                "id": "d2",
+                "embedding": np.random.randn(384),
+                "content": "",
+                "metadata": {"score": 20},
+            },
+            {
+                "id": "d3",
+                "embedding": np.random.randn(384),
+                "content": "",
+                "metadata": {"score": 30},
+            },
         ]
         await faiss_store.upsert("test", vectors)
 

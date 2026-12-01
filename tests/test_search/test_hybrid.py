@@ -1,7 +1,5 @@
 """Tests for hybrid search."""
 
-import pytest
-
 from neural_search.core.hybrid import HybridSearcher
 
 

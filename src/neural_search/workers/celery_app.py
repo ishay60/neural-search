@@ -21,20 +21,16 @@ celery_app.conf.update(
     result_serializer="json",
     timezone="UTC",
     enable_utc=True,
-
     # Task execution settings
     task_acks_late=True,
     task_reject_on_worker_lost=True,
     task_time_limit=3600,  # 1 hour max per task
     task_soft_time_limit=3300,  # Soft limit at 55 minutes
-
     # Worker settings
     worker_prefetch_multiplier=1,
     worker_concurrency=4,
-
     # Result settings
     result_expires=86400,  # Results expire after 24 hours
-
     # Rate limiting
     task_annotations={
         "neural_search.workers.tasks.index_documents_task": {
@@ -44,18 +40,15 @@ celery_app.conf.update(
             "rate_limit": "10/m",
         },
     },
-
     # Retry settings
     task_default_retry_delay=60,
     task_max_retries=3,
-
     # Routing
     task_routes={
         "neural_search.workers.tasks.index_documents_task": {"queue": "indexing"},
         "neural_search.workers.tasks.delete_documents_task": {"queue": "indexing"},
         "neural_search.workers.tasks.batch_index_task": {"queue": "batch"},
     },
-
     # Beat schedule (for periodic tasks)
     beat_schedule={
         "cleanup-expired-jobs": {

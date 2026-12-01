@@ -6,8 +6,6 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from neural_search.api.schemas import SearchRequest, SearchResponse, SearchResultItem
 from neural_search.core.search_engine import SearchEngine, get_search_engine
-from neural_search.utils.cache import Cache, get_cache
-from neural_search.utils.metrics import get_metrics
 
 router = APIRouter(prefix="/search", tags=["search"])
 
@@ -23,8 +21,6 @@ async def search(
     search_engine: Annotated[SearchEngine, Depends(get_search_engine)],
 ) -> SearchResponse:
     """Perform semantic search on a collection."""
-    metrics = get_metrics()
-
     # Check collection exists
     if not await search_engine.vector_store.collection_exists(request.collection):
         raise HTTPException(
@@ -126,10 +122,12 @@ async def batch_search(
             for r in response.results
         ]
 
-        responses.append(SearchResponse(
-            results=results,
-            took_ms=response.took_ms,
-            total_found=response.total_found,
-        ))
+        responses.append(
+            SearchResponse(
+                results=results,
+                took_ms=response.took_ms,
+                total_found=response.total_found,
+            )
+        )
 
     return responses

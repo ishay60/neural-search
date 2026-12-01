@@ -1,11 +1,13 @@
 """Tests for document API endpoints."""
 
+from unittest.mock import AsyncMock, MagicMock, patch
+
 import pytest
 from fastapi.testclient import TestClient
-from unittest.mock import patch, MagicMock, AsyncMock
 
+from neural_search.core.search_engine import get_search_engine
 from neural_search.main import app
-from neural_search.api.schemas import DocumentsCreateRequest, DocumentInput
+from tests.conftest import override_dependency
 
 
 @pytest.fixture
@@ -19,19 +21,14 @@ class TestDocumentEndpoints:
 
     def test_create_documents_collection_not_found(self, client: TestClient):
         """Test creating documents in non-existent collection."""
-        with patch("neural_search.api.documents.get_search_engine") as mock_engine:
+        with override_dependency(get_search_engine) as mock_engine:
             mock_se = MagicMock()
             mock_se.vector_store.collection_exists = AsyncMock(return_value=False)
             mock_engine.return_value = mock_se
 
             response = client.post(
                 "/api/v1/documents",
-                json={
-                    "collection": "nonexistent",
-                    "documents": [
-                        {"content": "Test document"}
-                    ]
-                }
+                json={"collection": "nonexistent", "documents": [{"content": "Test document"}]},
             )
 
             assert response.status_code == 404
@@ -39,7 +36,7 @@ class TestDocumentEndpoints:
 
     def test_create_documents_sync(self, client: TestClient):
         """Test synchronous document creation."""
-        with patch("neural_search.api.documents.get_search_engine") as mock_engine:
+        with override_dependency(get_search_engine) as mock_engine:
             mock_se = MagicMock()
             mock_se.vector_store.collection_exists = AsyncMock(return_value=True)
             mock_se.index_documents = AsyncMock(return_value=["doc1"])
@@ -51,8 +48,8 @@ class TestDocumentEndpoints:
                     "collection": "test",
                     "documents": [
                         {"id": "doc1", "content": "Test document", "metadata": {"key": "value"}}
-                    ]
-                }
+                    ],
+                },
             )
 
             assert response.status_code == 202
@@ -63,7 +60,7 @@ class TestDocumentEndpoints:
 
     def test_create_documents_async(self, client: TestClient):
         """Test asynchronous document creation."""
-        with patch("neural_search.api.documents.get_search_engine") as mock_engine:
+        with override_dependency(get_search_engine) as mock_engine:
             mock_se = MagicMock()
             mock_se.vector_store.collection_exists = AsyncMock(return_value=True)
             mock_engine.return_value = mock_se
@@ -73,12 +70,7 @@ class TestDocumentEndpoints:
 
                 response = client.post(
                     "/api/v1/documents?async_mode=true",
-                    json={
-                        "collection": "test",
-                        "documents": [
-                            {"content": "Test document"}
-                        ]
-                    }
+                    json={"collection": "test", "documents": [{"content": "Test document"}]},
                 )
 
                 assert response.status_code == 202
@@ -89,13 +81,11 @@ class TestDocumentEndpoints:
 
     def test_get_document(self, client: TestClient):
         """Test getting a document by ID."""
-        with patch("neural_search.api.documents.get_search_engine") as mock_engine:
+        with override_dependency(get_search_engine) as mock_engine:
             mock_se = MagicMock()
-            mock_se.get_document = AsyncMock(return_value={
-                "id": "doc1",
-                "content": "Test content",
-                "metadata": {"key": "value"}
-            })
+            mock_se.get_document = AsyncMock(
+                return_value={"id": "doc1", "content": "Test content", "metadata": {"key": "value"}}
+            )
             mock_engine.return_value = mock_se
 
             response = client.get("/api/v1/documents/test/doc1")
@@ -107,7 +97,7 @@ class TestDocumentEndpoints:
 
     def test_get_document_not_found(self, client: TestClient):
         """Test getting non-existent document."""
-        with patch("neural_search.api.documents.get_search_engine") as mock_engine:
+        with override_dependency(get_search_engine) as mock_engine:
             mock_se = MagicMock()
             mock_se.get_document = AsyncMock(return_value=None)
             mock_engine.return_value = mock_se
@@ -118,7 +108,7 @@ class TestDocumentEndpoints:
 
     def test_delete_documents(self, client: TestClient):
         """Test deleting documents."""
-        with patch("neural_search.api.documents.get_search_engine") as mock_engine:
+        with override_dependency(get_search_engine) as mock_engine:
             mock_se = MagicMock()
             mock_se.vector_store.collection_exists = AsyncMock(return_value=True)
             mock_se.delete_documents = AsyncMock(return_value=True)
@@ -127,10 +117,7 @@ class TestDocumentEndpoints:
             response = client.request(
                 "DELETE",
                 "/api/v1/documents",
-                json={
-                    "collection": "test",
-                    "document_ids": ["doc1", "doc2"]
-                }
+                json={"collection": "test", "document_ids": ["doc1", "doc2"]},
             )
 
             assert response.status_code == 200
@@ -144,35 +131,20 @@ class TestDocumentValidation:
 
     def test_empty_documents_list(self, client: TestClient):
         """Test that empty documents list is rejected."""
-        response = client.post(
-            "/api/v1/documents",
-            json={
-                "collection": "test",
-                "documents": []
-            }
-        )
+        response = client.post("/api/v1/documents", json={"collection": "test", "documents": []})
 
         assert response.status_code == 422
 
     def test_empty_content(self, client: TestClient):
         """Test that empty content is rejected."""
         response = client.post(
-            "/api/v1/documents",
-            json={
-                "collection": "test",
-                "documents": [{"content": ""}]
-            }
+            "/api/v1/documents", json={"collection": "test", "documents": [{"content": ""}]}
         )
 
         assert response.status_code == 422
 
     def test_missing_collection(self, client: TestClient):
         """Test that missing collection is rejected."""
-        response = client.post(
-            "/api/v1/documents",
-            json={
-                "documents": [{"content": "test"}]
-            }
-        )
+        response = client.post("/api/v1/documents", json={"documents": [{"content": "test"}]})
 
         assert response.status_code == 422
