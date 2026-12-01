@@ -1,19 +1,38 @@
 """Pytest configuration and fixtures."""
 
 import asyncio
-from typing import AsyncGenerator, Generator
+from collections.abc import AsyncGenerator, Callable, Iterator
+from contextlib import contextmanager
+from typing import Any
+from unittest.mock import MagicMock
 
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 from httpx import ASGITransport, AsyncClient
 
-from neural_search.config import Settings, get_settings
-from neural_search.core.embeddings import EmbeddingModel
+from neural_search.config import Settings
 from neural_search.core.hybrid import HybridSearcher
 from neural_search.core.search_engine import SearchEngine
 from neural_search.main import app
 from neural_search.storage.faiss_store import FAISSStore
+
+
+@contextmanager
+def override_dependency(dependency: Callable[..., Any]) -> Iterator[MagicMock]:
+    """Replace a FastAPI dependency for the duration of a test.
+
+    The endpoints receive their collaborators through ``Depends(...)``, which
+    captures the function object at import time, so ``unittest.mock.patch`` on
+    the module attribute has no effect. Set ``return_value`` on the yielded
+    mock to choose what the endpoint receives.
+    """
+    holder = MagicMock()
+    app.dependency_overrides[dependency] = lambda: holder.return_value
+    try:
+        yield holder
+    finally:
+        app.dependency_overrides.pop(dependency, None)
 
 
 # Override settings for testing

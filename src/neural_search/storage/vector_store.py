@@ -29,7 +29,6 @@ class VectorStore(ABC):
         Returns:
             True if created successfully
         """
-        pass
 
     @abstractmethod
     async def delete_collection(self, name: str) -> bool:
@@ -41,7 +40,6 @@ class VectorStore(ABC):
         Returns:
             True if deleted successfully
         """
-        pass
 
     @abstractmethod
     async def list_collections(self) -> list[str]:
@@ -50,7 +48,6 @@ class VectorStore(ABC):
         Returns:
             List of collection names
         """
-        pass
 
     @abstractmethod
     async def collection_exists(self, name: str) -> bool:
@@ -62,7 +59,6 @@ class VectorStore(ABC):
         Returns:
             True if collection exists
         """
-        pass
 
     @abstractmethod
     async def get_collection_stats(self, name: str) -> dict[str, Any]:
@@ -74,7 +70,6 @@ class VectorStore(ABC):
         Returns:
             Dictionary with collection statistics
         """
-        pass
 
     @abstractmethod
     async def upsert(
@@ -91,7 +86,6 @@ class VectorStore(ABC):
         Returns:
             True if successful
         """
-        pass
 
     @abstractmethod
     async def delete(
@@ -108,7 +102,6 @@ class VectorStore(ABC):
         Returns:
             True if successful
         """
-        pass
 
     @abstractmethod
     async def get(
@@ -125,7 +118,6 @@ class VectorStore(ABC):
         Returns:
             Vector dict or None if not found
         """
-        pass
 
     @abstractmethod
     async def search(
@@ -146,7 +138,6 @@ class VectorStore(ABC):
         Returns:
             List of results with 'id', 'score', 'content', 'metadata'
         """
-        pass
 
 
 @lru_cache
@@ -156,6 +147,7 @@ def get_vector_store() -> VectorStore:
 
     if settings.vector_store_type == "qdrant":
         from neural_search.storage.qdrant import QdrantStore
+
         return QdrantStore(
             host=settings.qdrant_host,
             port=settings.qdrant_port,
@@ -163,4 +155,5 @@ def get_vector_store() -> VectorStore:
         )
     else:
         from neural_search.storage.faiss_store import FAISSStore
+
         return FAISSStore()

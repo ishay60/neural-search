@@ -10,7 +10,6 @@ from neural_search.api.schemas import (
     CollectionResponse,
     CollectionStatsResponse,
 )
-from neural_search.config import get_settings
 from neural_search.core.embeddings import get_embedding_model
 from neural_search.core.search_engine import SearchEngine, get_search_engine
 

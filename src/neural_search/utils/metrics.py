@@ -1,9 +1,9 @@
 """Prometheus metrics for Neural Search."""
 
 import time
+from collections.abc import Generator
 from contextlib import contextmanager
 from functools import lru_cache
-from typing import Generator
 
 from prometheus_client import Counter, Gauge, Histogram, Info
 
@@ -15,9 +15,11 @@ class MetricsCollector:
         """Initialize metrics."""
         # Application info
         self.app_info = Info("neural_search", "Neural Search application information")
-        self.app_info.info({
-            "version": "0.1.0",
-        })
+        self.app_info.info(
+            {
+                "version": "0.1.0",
+            }
+        )
 
         # Request metrics
         self.requests_total = Counter(

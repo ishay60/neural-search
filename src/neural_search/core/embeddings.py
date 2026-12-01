@@ -1,8 +1,8 @@
 """Embedding generation using sentence-transformers."""
 
 import logging
+from collections.abc import Sequence
 from functools import lru_cache
-from typing import Sequence
 
 import numpy as np
 from sentence_transformers import SentenceTransformer
@@ -43,9 +43,7 @@ class EmbeddingModel:
             self._model.max_seq_length = self.max_seq_length
             # Get embedding dimension from model
             self._dimension = self._model.get_sentence_embedding_dimension()
-            logger.info(
-                f"Loaded model with dimension {self._dimension} on {self.device}"
-            )
+            logger.info(f"Loaded model with dimension {self._dimension} on {self.device}")
 
     @property
     def model(self) -> SentenceTransformer:

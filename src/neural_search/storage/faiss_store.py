@@ -256,9 +256,8 @@ class FAISSStore(VectorStore):
                     elif op == "$in":
                         if value not in op_value:
                             return False
-                    elif op == "$nin":
-                        if value in op_value:
-                            return False
+                    elif op == "$nin" and value in op_value:
+                        return False
             else:
                 # Direct equality
                 if value != condition:
@@ -320,12 +319,14 @@ class FAISSStore(VectorStore):
             else:
                 score = float(dist)
 
-            results.append({
-                "id": vec_id,
-                "score": score,
-                "content": doc["content"],
-                "metadata": doc["metadata"],
-            })
+            results.append(
+                {
+                    "id": vec_id,
+                    "score": score,
+                    "content": doc["content"],
+                    "metadata": doc["metadata"],
+                }
+            )
 
             if len(results) >= top_k:
                 break

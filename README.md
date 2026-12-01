@@ -12,8 +12,12 @@ Production-grade semantic search API with embeddings and vector search.
 - **Metadata Filtering** - Filter search results by document metadata
 - **Async Processing** - Celery workers for background document ingestion
 - **Caching** - Redis caching for embeddings and search results
-- **Rate Limiting** - Protect API from abuse
 - **Prometheus Metrics** - Full observability with Prometheus and Grafana
+
+### Not implemented yet
+
+- **Rate limiting** - The `rate_limit_*` settings exist, but no limit is enforced.
+- **Search latency numbers** - No script measures search latency against a large collection yet, so none are published.
 
 ## Quick Start
 
@@ -151,20 +155,21 @@ Run benchmarks:
 make benchmark
 ```
 
-### Embedding Speed (all-MiniLM-L6-v2)
+The scripts download the embedding model on first run.
 
-| Batch Size | Throughput | P99 Latency |
-|------------|------------|-------------|
-| 1 | ~50 docs/s | ~20ms |
-| 32 | ~500 docs/s | ~65ms |
-| 64 | ~600 docs/s | ~110ms |
+### Embedding speed (all-MiniLM-L6-v2)
 
-### Search Latency
+Measured by `benchmarks/embedding_speed.py` on a GitHub Actions `ubuntu-latest` runner, CPU only, 1000 texts. The Benchmarks workflow reruns it on every pull request; expect different numbers on other hardware.
 
-| Collection Size | Top-K | P50 | P99 |
-|-----------------|-------|-----|-----|
-| 10K | 10 | <5ms | <15ms |
-| 100K | 10 | <10ms | <30ms |
+| Batch size | Throughput | P50 latency | P99 latency |
+|------------|------------|-------------|-------------|
+| 1 | 71 docs/s | 14 ms | 16 ms |
+| 8 | 206 docs/s | 39 ms | 49 ms |
+| 16 | 223 docs/s | 70 ms | 88 ms |
+| 32 | 226 docs/s | 137 ms | 171 ms |
+| 64 | 192 docs/s | 324 ms | 400 ms |
+
+`benchmarks/search_accuracy.py` runs against a 10-document sample, which is enough to check that the pipeline works but too small to say anything about retrieval quality.
 
 ## Examples
 

@@ -1,5 +1,5 @@
 # Neural Search API - Production Dockerfile
-FROM python:3.11-slim as builder
+FROM python:3.11-slim AS builder
 
 # Install build dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -10,8 +10,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
-# Install Python dependencies
-COPY pyproject.toml .
+# Install the package and its dependencies. The build backend needs the
+# README and the sources that pyproject.toml points at.
+COPY pyproject.toml README.md ./
+COPY src/ src/
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir .
 

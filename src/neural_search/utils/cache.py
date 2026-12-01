@@ -71,7 +71,7 @@ class Cache:
             if value:
                 return json.loads(value)
             return None
-        except Exception as e:
+        except (redis.RedisError, ValueError, TypeError) as e:
             logger.warning(f"Cache get error: {e}")
             return None
 
@@ -91,7 +91,7 @@ class Cache:
             serialized = json.dumps(value)
             await self.client.setex(hashed_key, ttl or self.ttl, serialized)
             return True
-        except Exception as e:
+        except (redis.RedisError, ValueError, TypeError) as e:
             logger.warning(f"Cache set error: {e}")
             return False
 
@@ -108,7 +108,7 @@ class Cache:
             hashed_key = self._hash_key(key)
             result = await self.client.delete(hashed_key)
             return result > 0
-        except Exception as e:
+        except (redis.RedisError, ValueError, TypeError) as e:
             logger.warning(f"Cache delete error: {e}")
             return False
 
@@ -124,7 +124,7 @@ class Cache:
         try:
             hashed_key = self._hash_key(key)
             return await self.client.exists(hashed_key) > 0
-        except Exception as e:
+        except (redis.RedisError, ValueError, TypeError) as e:
             logger.warning(f"Cache exists error: {e}")
             return False
 
@@ -147,7 +147,7 @@ class Cache:
                 if cursor == 0:
                     break
             return deleted
-        except Exception as e:
+        except (redis.RedisError, ValueError, TypeError) as e:
             logger.warning(f"Cache clear pattern error: {e}")
             return 0
 

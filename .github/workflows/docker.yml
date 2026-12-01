@@ -1,11 +1,13 @@
 name: Docker Build & Push
 
+# Publishes the image to GHCR. Runs for version tags, releases, or when
+# started by hand, not on every push to main.
 on:
   push:
-    branches: [main]
     tags: ["v*"]
   release:
     types: [published]
+  workflow_dispatch:
 
 env:
   REGISTRY: ghcr.io

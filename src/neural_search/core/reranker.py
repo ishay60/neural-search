@@ -1,8 +1,8 @@
 """Cross-encoder based re-ranking for search results."""
 
 import logging
+from collections.abc import Sequence
 from functools import lru_cache
-from typing import Sequence
 
 from sentence_transformers import CrossEncoder
 

@@ -6,8 +6,6 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Any
 
-import numpy as np
-
 from neural_search.config import get_settings
 from neural_search.core.embeddings import EmbeddingModel, get_embedding_model
 from neural_search.core.hybrid import HybridSearcher
@@ -162,12 +160,14 @@ class SearchEngine:
         # Prepare vectors with metadata
         vectors = []
         for i, (doc_id, embedding, doc) in enumerate(zip(doc_ids, embeddings, documents)):
-            vectors.append({
-                "id": doc_id,
-                "embedding": embedding,
-                "content": doc["content"],
-                "metadata": doc.get("metadata", {}),
-            })
+            vectors.append(
+                {
+                    "id": doc_id,
+                    "embedding": embedding,
+                    "content": doc["content"],
+                    "metadata": doc.get("metadata", {}),
+                }
+            )
 
         # Store in vector store
         await self.vector_store.upsert(collection, vectors)
@@ -314,22 +314,21 @@ class SearchEngine:
                         documents=docs_to_rerank,
                         top_k=top_k,
                     )
-                    result_tuples = [
-                        (doc_id_order[idx], score)
-                        for idx, score in reranked
-                    ]
+                    result_tuples = [(doc_id_order[idx], score) for idx, score in reranked]
 
             # Build final results
             results = []
             for doc_id, score in result_tuples[:top_k]:
                 if doc_id in result_docs:
                     doc = result_docs[doc_id]
-                    results.append(SearchResult(
-                        id=doc_id,
-                        content=doc["content"],
-                        score=score,
-                        metadata=doc.get("metadata", {}),
-                    ))
+                    results.append(
+                        SearchResult(
+                            id=doc_id,
+                            content=doc["content"],
+                            score=score,
+                            metadata=doc.get("metadata", {}),
+                        )
+                    )
 
         # Calculate timing
         took_ms = (time.perf_counter() - start_time) * 1000

@@ -6,11 +6,11 @@ from neural_search.core.reranker import CrossEncoderReranker, get_reranker
 from neural_search.core.search_engine import SearchEngine, get_search_engine
 
 __all__ = [
-    "EmbeddingModel",
-    "get_embedding_model",
-    "HybridSearcher",
     "CrossEncoderReranker",
-    "get_reranker",
+    "EmbeddingModel",
+    "HybridSearcher",
     "SearchEngine",
+    "get_embedding_model",
+    "get_reranker",
     "get_search_engine",
 ]
